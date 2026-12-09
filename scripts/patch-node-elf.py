@@ -8,19 +8,19 @@ import sys
 
 SONAME_RENAMES = {
     "libz.so.1": "libz.so",
-    "libicui18n.so.78": "libicui18n.so",
-    "libicuuc.so.78": "libicuuc.so",
-    "libicudata.so.78": "libicudata.so",
+    "libicui18n.so.79": "libicui18n.so",
+    "libicuuc.so.79": "libicuuc.so",
+    "libicudata.so.79": "libicudata.so",
     "libssl.so.3": "libssl.so",
     "libcrypto.so.3": "libcrypto.so",
 }
 
 FILE_RENAMES = {
-    "libz.so.1.3.2": "libz.so",
-    "libsqlite3.so.3.54.1": "libsqlite3.so",
-    "libicui18n.so.78.3": "libicui18n.so",
-    "libicuuc.so.78.3": "libicuuc.so",
-    "libicudata.so.78.3": "libicudata.so",
+    "libz.so.1.4": "libz.so",
+    "libsqlite3.so.3.55.0": "libsqlite3.so",
+    "libicui18n.so.79.1": "libicui18n.so",
+    "libicuuc.so.79.1": "libicuuc.so",
+    "libicudata.so.79.1": "libicudata.so",
     "libssl.so.3": "libssl.so",
     "libcrypto.so.3": "libcrypto.so",
 }
