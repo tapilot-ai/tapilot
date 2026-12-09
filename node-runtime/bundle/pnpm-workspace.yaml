@@ -5,6 +5,8 @@ minimumReleaseAgeExclude:
   - '@midscene/shared@1.17.6'
   - '@midscene/test@1.17.6'
   - qs@6.17.0
+  - glob@14.0.9
+  - minimatch@11.0.12
 patchedDependencies:
   'http-proxy-agent@9.1.0': patches/http-proxy-agent-android-auth.patch
   'https-proxy-agent@9.1.0': patches/https-proxy-agent-android-auth.patch
@@ -28,8 +30,10 @@ overrides:
   sharp: 0.35.5
   js-yaml: 4.3.2
   uuid: 11.1.1
-  'glob@>=9 <14.0.2': 14.0.2
-  minimatch: 11.0.1
+  'glob@>=9 <14.0.9': 14.0.9
+  minimatch: 11.0.12
+  ws: 8.23.1
+  'cross-spawn@>=7 <7.1.2': 7.1.2
   follow-redirects: 1.16.2
   'undici@>=6 <7': 6.29.1
   'undici@>=8 <9': 8.12.3

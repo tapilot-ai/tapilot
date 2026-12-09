@@ -147,6 +147,7 @@ fun NativeSettingsScreen(coordinator: NativeConversationCoordinator, activity: A
                         }) { accessibilityGuide = true }
                     Text(label("辅助功能 → 已安装的应用／已下载的应用 → Tapilot 设备控制 → 打开开关并确认，然后返回 Tapilot。",
                         "Accessibility → Installed/Downloaded apps → Tapilot device control → Enable and confirm, then return to Tapilot."), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TapilotDeviceGuideLink(zh)
                     SettingRow(label("系统默认助手", "Default assistant"), label("设置", "Set up")) { coordinator.settingsCall("app.requestAssistantRole") }
                     SettingRow(label("后台运行", "Background operation"), label("电池设置", "Battery settings")) { coordinator.settingsCall("app.openBatterySettings") }
                     Text(label("若系统会关闭后台任务，请将 Tapilot 的电池使用设为不受限制。", "If background tasks are interrupted, allow unrestricted battery use for Tapilot."), fontSize = 12.sp, color = MaterialTheme.colorScheme.onSurfaceVariant)

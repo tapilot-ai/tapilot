@@ -73,6 +73,9 @@ or use the [GitHub release fallback](https://github.com/tapilot-ai/tapilot/relea
 3. Start with a simple visible task, such as opening Calculator and computing 12 × 8. Inspect
    the actual screen and execution record before relying on the reply.
 
+Expand the task's progress within the reply to inspect its steps. The view keeps the
+expanded state when you scroll away and return to the same message.
+
 The composer offers automatic execution (YOLO), confirmation for critical
 operations, or confirmation for every phone operation. **New installations default
 to YOLO.** Choose the confirmation mode appropriate to your task before sending it.
