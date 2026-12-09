@@ -27,6 +27,7 @@ internal fun WirelessControlSettings(context: Context, zh: Boolean) {
     fun label(a: String, b: String) = if (zh) a else b
     var status by rememberSaveable { mutableStateOf("") }
     var pairingDialog by rememberSaveable { mutableStateOf(false) }
+    var revokeDialog by rememberSaveable { mutableStateOf(false) }
     val deviceControl = rememberDeviceControlStatus(context)
     val detailInset = Modifier.padding(horizontal = 12.dp)
     val stage = WirelessState.pairingStage
@@ -66,6 +67,31 @@ internal fun WirelessControlSettings(context: Context, zh: Boolean) {
         text = { Text(pairingMessage) },
         confirmButton = { TextButton(onClick = { pairingDialog = false }) { Text(label("知道了", "OK")) } },
     )
+    if (revokeDialog) AlertDialog(
+        onDismissRequest = { revokeDialog = false },
+        title = { Text(label("撤销电脑配对？", "Revoke computer pairing?")) },
+        text = {
+            Text(label(
+                "无线控制会停止，当前连接会断开。下次需要重新开启无线控制，再扫描配对二维码。",
+                "This stops wireless control and disconnects the current session. To reconnect, enable wireless control and scan the pairing QR code again.",
+            ))
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                revokeDialog = false
+                val service = WirelessControlService.current
+                status = when {
+                    service == null ->
+                        label("无线控制已停止，配对未更改。", "Wireless control stopped. Pairing is unchanged.")
+                    runCatching { service.revoke() }.isSuccess -> label("已撤销配对", "Pairing revoked")
+                    else -> label("无法撤销配对，请重试。", "Could not revoke pairing. Try again.")
+                }
+            }) { Text(label("撤销配对", "Revoke pairing"), color = MaterialTheme.colorScheme.error) }
+        },
+        dismissButton = {
+            TextButton(onClick = { revokeDialog = false }) { Text(label("取消", "Cancel")) }
+        },
+    )
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Text(label("让电脑上的 ChatGPT 通过 Wi-Fi 查看屏幕、点击和输入。保持手机解锁；可随时从通知中停止。",
             "Let ChatGPT on your computer view and operate this phone over Wi-Fi. Keep the phone unlocked; stop at any time from the notification."), fontSize = 12.sp)
@@ -86,6 +112,7 @@ internal fun WirelessControlSettings(context: Context, zh: Boolean) {
             android.widget.Toast.makeText(context, if (deviceControl == DeviceControlStatus.NEEDS_RECONNECT) label("将 Tapilot 设备控制关闭再开启，然后返回 Tapilot", "Turn Tapilot device control off and on, then return to Tapilot") else label("找到 Tapilot 设备控制，打开开关并确认，再返回 Tapilot", "Enable Tapilot device control, confirm, then return to Tapilot"), android.widget.Toast.LENGTH_LONG).show()
             context.startActivity(Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
         }) { Text(label("打开系统辅助功能", "Open Accessibility settings")) }
+        TapilotDeviceGuideLink(zh)
         Text(label("无线控制：", "Wireless control: ") + (if (WirelessState.connected) label("已连接电脑", "Computer connected")
             else if (WirelessState.address.isNotEmpty()) (if (WirelessState.paired) label("已配对 · 等待电脑连接", "Paired · Waiting for computer") else label("未配对 · 请扫描电脑二维码", "Not paired · Scan computer QR")) + " · ${WirelessState.address}"
             else if (WirelessState.waitingForWifi) label("等待 Wi-Fi · 已有配对保留", "Waiting for Wi-Fi · Pairing kept")
@@ -109,7 +136,7 @@ internal fun WirelessControlSettings(context: Context, zh: Boolean) {
             label("等待 Wi-Fi 就绪后自动连接，已有电脑配对无需重新扫码。", "Connection resumes when Wi-Fi is ready. Paired computers do not need to scan again.")
             else label("请先开启无线控制，再扫描电脑上的 Tapilot 配对二维码。",
                 "Enable wireless control first, then scan the Tapilot pairing QR on your computer."), fontSize = 12.sp)
-        if (WirelessState.enabled && WirelessState.paired) TextButton(onClick = { WirelessControlService.current?.revoke(); status = label("已撤销配对", "Pairing revoked") }) {
+        if (WirelessState.enabled && WirelessState.paired) TextButton(onClick = { revokeDialog = true }) {
             Text(label("撤销电脑配对", "Revoke computer pairing"))
         }
         if (pairingMessage.isNotEmpty()) Text(pairingMessage, modifier = detailInset, fontSize = 14.sp,

@@ -3,7 +3,10 @@ package lifeos.md.tapilot.chat
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -13,7 +16,7 @@ internal fun TaskDetailsView(task: ChatTask, zh: Boolean) {
     val duration = task.durationMillis?.let { taskDurationLabel(it, zh) }
     val hasProgress = task.steps.isNotEmpty() || task.plan.isNotEmpty() || task.phoneOperations > 0 || task.phase == "waiting_user"
     if (!hasProgress && duration == null) return
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     val colors = MaterialTheme.colorScheme
     val current = task.plan.getOrNull(task.currentStep)
     val caption = when (task.phase) {
@@ -24,10 +27,24 @@ internal fun TaskDetailsView(task: ChatTask, zh: Boolean) {
         else -> current ?: if (zh) "正在执行任务" else "Working on task"
     }
     Spacer(Modifier.height(6.dp))
-    Text(listOfNotNull(caption, duration).joinToString(" · "), fontSize = 12.sp, color = colors.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-    if (hasProgress) TextButton(onClick = { expanded = !expanded }, contentPadding = PaddingValues(0.dp)) {
+    val statusStyle = LocalTextStyle.current.copy(fontFeatureSettings = "tnum")
+    Text(listOfNotNull(caption, duration).joinToString(" · "), style = statusStyle,
+        fontSize = 12.sp, color = colors.onSurfaceVariant,
+        maxLines = if (expanded) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+    if (hasProgress) TextButton(
+        onClick = { expanded = !expanded },
+        modifier = Modifier.semantics {
+            stateDescription = if (zh) {
+                if (expanded) "已展开" else "已收起"
+            } else {
+                if (expanded) "Expanded" else "Collapsed"
+            }
+        },
+        contentPadding = PaddingValues(0.dp)
+    ) {
         Text(if (zh) "${task.phoneOperations} 次操作 · ${if (expanded) "收起进度" else "查看进度"}"
-            else "${task.phoneOperations} operations · ${if (expanded) "Hide progress" else "Show progress"}", fontSize = 12.sp)
+            else "${task.phoneOperations} operations · ${if (expanded) "Hide progress" else "Show progress"}",
+            fontSize = 12.sp, style = statusStyle)
     }
     if (task.phase == "running" && !expanded) task.steps.lastOrNull()?.let { step ->
         Text("${step.number}. ${step.label(zh)} · ${step.stateLabel(zh)}", fontSize = 12.sp,

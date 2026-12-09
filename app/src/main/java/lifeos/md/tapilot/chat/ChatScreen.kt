@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.*
@@ -14,7 +15,10 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
@@ -73,7 +77,7 @@ fun ChatScreen(controller: ChatController, compact: Boolean = false, voiceConnec
                         Text(label("配置模型 API，开始对话", "Configure model API to start chatting"))
                     }
                 }
-                LazyColumn(Modifier.weight(1f).fillMaxWidth(), state = list,
+                LazyColumn(Modifier.weight(1f).fillMaxWidth().conversationScrollEdges(list, colors.background), state = list,
                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 16.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (showGuide) item(key = "first-task-guide") { FirstTaskCard(controller, busy) }
@@ -205,3 +209,26 @@ internal fun ChatIcon(kind: String, color: Color, modifier: Modifier = Modifier,
         }
     }
 }
+
+
+private fun Modifier.conversationScrollEdges(state: LazyListState, background: Color): Modifier =
+    drawWithContent {
+        drawContent()
+        val fade = minOf(14.dp.toPx(), size.height / 3)
+        if (fade <= 0f) return@drawWithContent
+        val clear = background.copy(alpha = 0f)
+        if (state.canScrollBackward) {
+            drawRect(
+                brush = Brush.verticalGradient(listOf(background, clear), endY = fade),
+                size = Size(size.width, fade),
+            )
+        }
+        if (state.canScrollForward) {
+            val start = size.height - fade
+            drawRect(
+                brush = Brush.verticalGradient(listOf(clear, background), startY = start, endY = size.height),
+                topLeft = Offset(0f, start),
+                size = Size(size.width, fade),
+            )
+        }
+    }

@@ -32,7 +32,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 internal fun MessageBubble(message: ChatMessage, zh: Boolean, controller: ChatController, busy: Boolean) {
     val user = message.role == "user"
@@ -71,7 +71,7 @@ internal fun MessageBubble(message: ChatMessage, zh: Boolean, controller: ChatCo
                 }
             }
             if (!user && message.status != "running") {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (message.text.isNotBlank()) TextButton(onClick = { controller.readReply(message) }, enabled = !controller.voiceState.active && !controller.recording && !controller.transcribing,
                         contentPadding = PaddingValues(0.dp)) {
                         Text(if (controller.speakingId == message.id) (if (zh) "停止播报" else "Stop voice") else (if (zh) "朗读" else "Read aloud"), fontSize = 12.sp)

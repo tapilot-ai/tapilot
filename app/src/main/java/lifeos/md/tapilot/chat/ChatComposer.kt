@@ -19,6 +19,13 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.disabled
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 
@@ -137,26 +144,43 @@ internal fun ChatComposer(controller: ChatController) {
 @Composable
 private fun ExecutionModePicker(controller: ChatController) {
     val state = controller.state
+    val enabled = state.ready && !state.running && !controller.recording
     var expanded by remember { mutableStateOf(false) }
     Box {
-        TextButton(onClick = { expanded = true }, enabled = state.ready && !state.running && !controller.recording,
+        TextButton(onClick = { expanded = true }, enabled = enabled,
             modifier = Modifier.heightIn(min = 48.dp)) {
             Text(state.executionMode.title(state.chinese) + " ▾", style = MaterialTheme.typography.labelMedium)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
             ExecutionMode.entries.forEach { mode ->
-                DropdownMenuItem(text = {
-                    Column {
-                        Text(mode.title(state.chinese))
-                        Text(when (mode) {
-                            ExecutionMode.YOLO -> if (state.chinese) "直接执行，不弹出操作确认" else "Run without operation confirmation"
-                            ExecutionMode.CRITICAL -> if (state.chinese) "发送、付款、删除等操作前确认" else "Confirm sending, paying and deleting"
-                            ExecutionMode.ALWAYS -> if (state.chinese) "每次手机操作前确认" else "Confirm each phone operation"
-                        }, style = MaterialTheme.typography.bodySmall)
-                    }
-                }, trailingIcon = { if (mode == state.executionMode) Text("✓") },
-                    enabled = state.ready && !state.running && !controller.recording,
-                    onClick = { expanded = false; controller.command("executionMode", mode.wireValue) })
+                val isSelected = mode == state.executionMode
+                val title = mode.title(state.chinese)
+                val description = when (mode) {
+                    ExecutionMode.YOLO -> if (state.chinese) "直接执行，不弹出操作确认" else "Run without operation confirmation"
+                    ExecutionMode.CRITICAL -> if (state.chinese) "发送、付款、删除等操作前确认" else "Confirm sending, paying and deleting"
+                    ExecutionMode.ALWAYS -> if (state.chinese) "每次手机操作前确认" else "Confirm each phone operation"
+                }
+                val choose = {
+                    expanded = false
+                    controller.command("executionMode", mode.wireValue)
+                }
+                DropdownMenuItem(
+                    text = {
+                        Column {
+                            Text(title)
+                            Text(description, style = MaterialTheme.typography.bodySmall)
+                        }
+                    },
+                    trailingIcon = { if (isSelected) Text("✓") },
+                    modifier = Modifier.clearAndSetSemantics {
+                        role = Role.RadioButton
+                        selected = isSelected
+                        contentDescription = "$title\n$description"
+                        if (enabled) onClick { choose(); true } else disabled()
+                    },
+                    enabled = enabled,
+                    onClick = choose,
+                )
             }
         }
     }
